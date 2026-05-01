@@ -5,7 +5,7 @@ time_started: "23:55"
 time_ended: "00:04"
 project: ELGATO-Kids
 mission: install sprite forge skills
-outcome: "partial"
+outcome: "success"
 agent: codex
 model: "gpt-5"
 skills_used: ["canonical-skills", "skill-installer", "project-memory"]
@@ -42,7 +42,7 @@ Install `0x0funky/agent-sprite-forge` as project-local canonical skills, clone t
 
 ## What Failed / Frustrations
 - The original `canonical-skills` skill did not include `.agents/skills`; root cause was an older assumption that Codex has no project-level skills path.
-- `uv sync --project skills` has not been run yet, so dependency installation remains pending by design.
+- At the time of the initial install, `uv sync --project skills` had not been run yet. This was resolved in the follow-up uv verification session on 2026-05-02.
 
 ## Skills & Tools Involved
 | Name | Role | Quality | Quirks |
@@ -51,20 +51,22 @@ Install `0x0funky/agent-sprite-forge` as project-local canonical skills, clone t
 | skill-installer | Guided GitHub skill installation expectations | worked | Upstream installs to `~/.codex/skills`, but this project needed repo-local canonical skills |
 | project-memory | Captured the installation and canonical invariant change | worked | Useful because this affects future agent startup behavior |
 | git | Cloned upstream repo and inspected local status | worked | Dotfiles repo already had unrelated dirty changes, so only canonical-skills files should be touched there |
-| uv | Chosen dependency manager for skill helper scripts | pending | Environment sync has not been executed yet |
+| uv | Chosen dependency manager for skill helper scripts | worked | Follow-up verification created `skills/.venv`, wrote `skills/uv.lock`, and ran the sprite processor |
 
 ## Takeaways
 - For this project, canonical skills means `skills/` as source of truth plus both `.claude/skills -> ../skills` and `.agents/skills -> ../skills`.
 - Do not install sprite-forge processor dependencies globally with pip; use `uv run --project skills -- python ...`.
 - When installing third-party skills into a project, record upstream repo and source commit in `skills/README.md`.
 - The dotfiles `canonical-skills` skill should enforce `.agents/skills` going forward for Codex EP / AEP compatibility.
+- This install is now complete: the follow-up uv verification session proved the processor can run and generate assets.
 
 ## Candidates for memory save
 None.
 
 ## Open Questions
-- Should `uv sync --project skills` be run now or deferred until the first actual sprite/map generation task?
+- Resolved: `uv sync --project skills` was run during the first actual sprite generation task and `skills/uv.lock` is now present.
 - Should the dotfiles `canonical-skills` changes be committed separately in the dotfiles repo?
 
 ## Links
 [[2026-05-01/session-2348-document-agent-memory-practice]]
+[[2026-05-02/session-0014-verify-sprite-skill-uv]]

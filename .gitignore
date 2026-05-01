@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+
+# Node.js
+node_modules/
+
+# Stream Deck generated output
+*.sdPlugin/bin/
+*.sdPlugin/logs/
+
+# Project-local Python environments
+skills/.venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]

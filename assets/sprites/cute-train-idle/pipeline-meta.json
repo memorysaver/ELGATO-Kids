@@ -1,0 +1,175 @@
+{
+  "target": "asset",
+  "mode": "idle",
+  "prompt": "Very cute toy train character for a kids number game, 2x2 idle pixel art sprite sheet, solid magenta background.",
+  "role": "",
+  "input": "assets/sprites/cute-train-idle/raw-sheet.png",
+  "threshold": 100,
+  "edge_threshold": 150,
+  "duration": 220,
+  "rows": 2,
+  "cols": 2,
+  "cell_size": 128,
+  "fit_scale": 0.84,
+  "trim_border": 4,
+  "edge_clean_depth": 3,
+  "align": "center",
+  "shared_scale": true,
+  "component_mode": "largest",
+  "component_padding": 6,
+  "min_component_area": 1,
+  "edge_touch_margin": 0,
+  "frame_labels": [
+    "idle-1",
+    "idle-2",
+    "idle-3",
+    "idle-4"
+  ],
+  "frames": [
+    {
+      "grid": [
+        0,
+        0
+      ],
+      "source_box": [
+        0,
+        0,
+        627,
+        627
+      ],
+      "component_mode": "largest",
+      "component_count": 1,
+      "selected_component_area": 103737,
+      "selected_component_bbox": [
+        123,
+        164,
+        509,
+        502
+      ],
+      "crop_bbox": [
+        117,
+        158,
+        515,
+        508
+      ],
+      "edge_touch": false,
+      "output_size": [
+        107,
+        94
+      ],
+      "paste_position": [
+        10,
+        17
+      ]
+    },
+    {
+      "grid": [
+        0,
+        1
+      ],
+      "source_box": [
+        627,
+        0,
+        1254,
+        627
+      ],
+      "component_mode": "largest",
+      "component_count": 1,
+      "selected_component_area": 104566,
+      "selected_component_bbox": [
+        86,
+        140,
+        472,
+        482
+      ],
+      "crop_bbox": [
+        80,
+        134,
+        478,
+        488
+      ],
+      "edge_touch": false,
+      "output_size": [
+        107,
+        95
+      ],
+      "paste_position": [
+        10,
+        16
+      ]
+    },
+    {
+      "grid": [
+        1,
+        0
+      ],
+      "source_box": [
+        0,
+        627,
+        627,
+        1254
+      ],
+      "component_mode": "largest",
+      "component_count": 3,
+      "selected_component_area": 105529,
+      "selected_component_bbox": [
+        123,
+        144,
+        508,
+        495
+      ],
+      "crop_bbox": [
+        117,
+        138,
+        514,
+        501
+      ],
+      "edge_touch": false,
+      "output_size": [
+        107,
+        98
+      ],
+      "paste_position": [
+        10,
+        15
+      ]
+    },
+    {
+      "grid": [
+        1,
+        1
+      ],
+      "source_box": [
+        627,
+        627,
+        1254,
+        1254
+      ],
+      "component_mode": "largest",
+      "component_count": 1,
+      "selected_component_area": 105158,
+      "selected_component_bbox": [
+        92,
+        154,
+        478,
+        496
+      ],
+      "crop_bbox": [
+        86,
+        148,
+        484,
+        502
+      ],
+      "edge_touch": false,
+      "output_size": [
+        107,
+        95
+      ],
+      "paste_position": [
+        10,
+        16
+      ]
+    }
+  ],
+  "edge_touch_frames": []
+}
