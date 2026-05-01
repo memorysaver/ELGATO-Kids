@@ -1,0 +1,130 @@
+{
+	"Name": "ELGATO Kids",
+	"Version": "0.1.0.0",
+	"Author": "memorysaver",
+	"Actions": [
+		{
+			"Name": "Button 1",
+			"UUID": "com.memorysaver.elgato-kids.button1",
+			"Icon": "imgs/actions/counter/icon",
+			"Tooltip": "ELGATO Kids button slot 1.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Button 2",
+			"UUID": "com.memorysaver.elgato-kids.button2",
+			"Icon": "imgs/actions/counter/icon",
+			"Tooltip": "ELGATO Kids button slot 2.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Button 3",
+			"UUID": "com.memorysaver.elgato-kids.button3",
+			"Icon": "imgs/actions/counter/icon",
+			"Tooltip": "ELGATO Kids button slot 3.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Button 4",
+			"UUID": "com.memorysaver.elgato-kids.button4",
+			"Icon": "imgs/actions/counter/icon",
+			"Tooltip": "ELGATO Kids button slot 4.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Button 5",
+			"UUID": "com.memorysaver.elgato-kids.button5",
+			"Icon": "imgs/actions/counter/icon",
+			"Tooltip": "ELGATO Kids button slot 5.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		},
+		{
+			"Name": "Button 6",
+			"UUID": "com.memorysaver.elgato-kids.button6",
+			"Icon": "imgs/actions/counter/icon",
+			"Tooltip": "ELGATO Kids button slot 6.",
+			"Controllers": [
+				"Keypad"
+			],
+			"States": [
+				{
+					"Image": "imgs/actions/counter/key",
+					"TitleAlignment": "middle"
+				}
+			]
+		}
+	],
+	"Category": "ELGATO Kids",
+	"CategoryIcon": "imgs/plugin/category-icon",
+	"CodePath": "bin/plugin.js",
+	"Description": "A kid-friendly Stream Deck controller for a Three.js number game.",
+	"Icon": "imgs/plugin/marketplace",
+	"SDKVersion": 3,
+	"Software": {
+		"MinimumVersion": "7.1"
+	},
+	"OS": [
+		{
+			"Platform": "mac",
+			"MinimumVersion": "12"
+		},
+		{
+			"Platform": "windows",
+			"MinimumVersion": "10"
+		}
+	],
+	"Nodejs": {
+		"Version": "24",
+		"Debug": "enabled"
+	},
+	"Profiles": [
+		{
+			"Name": "profiles/ELGATO Kids Mini",
+			"DeviceType": 1,
+			"Readonly": false,
+			"DontAutoSwitchWhenInstalled": false,
+			"AutoInstall": true
+		}
+	],
+	"UUID": "com.memorysaver.elgato-kids"
+}
