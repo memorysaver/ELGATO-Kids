@@ -1,0 +1,12 @@
+[project]
+name = "elgato-kids-skills"
+version = "0.1.0"
+description = "Python dependencies for project-local agent skills."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy>=1.26",
+    "Pillow>=10.0",
+]
+
+[tool.uv]
+package = false
