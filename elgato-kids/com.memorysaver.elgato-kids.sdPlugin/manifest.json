@@ -97,7 +97,7 @@
 	"Category": "ELGATO Kids",
 	"CategoryIcon": "imgs/plugin/category-icon",
 	"CodePath": "bin/plugin.js",
-	"Description": "A kid-friendly Stream Deck controller for a Three.js number game.",
+	"Description": "A kid-friendly Stream Deck controller for a Phaser number train game.",
 	"Icon": "imgs/plugin/marketplace",
 	"SDKVersion": 3,
 	"Software": {

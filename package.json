@@ -1,0 +1,23 @@
+{
+	"name": "elgato-kids",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"dev": "bun run scripts/dev.ts",
+		"dev:bridge": "bun run bridge/server.ts",
+		"dev:game": "vite --host 127.0.0.1",
+		"build": "vite build && npm run --prefix elgato-kids build",
+		"build:game": "vite build",
+		"preview": "vite preview",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"phaser": "^3.90.0",
+		"vite": "^7.2.7"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.2.23",
+		"typescript": "^5.9.3"
+	}
+}

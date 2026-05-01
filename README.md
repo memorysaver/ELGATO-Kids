@@ -1,170 +1,173 @@
 # ELGATO Kids
 
-ELGATO Kids is an early-stage Stream Deck + Three.js project for kid-friendly games. The first target device is an Elgato Stream Deck Mini with 6 membrane keys.
-
-The current milestone is hardware and plugin validation: prove that physical button presses can reach TypeScript plugin code, then shape the plugin into a reusable 6-button controller for a future browser game.
+ELGATO Kids is a local-first Stream Deck + browser game project for kid-friendly learning games. The first playable milestone is **Number Train**, a 2D Phaser game where a child counts train cars and answers with the six physical keys on an Elgato Stream Deck Mini.
 
 ## Current Status
 
-Validation date: 2026-05-01
+Validation started on 2026-05-01. The hardware/plugin path is working, and the first local game bridge is now in place.
 
-| Item | Status | Result |
+| Area | Status | Result |
 | --- | --- | --- |
 | Node.js | Passed | `v25.2.1`, compatible with the SDK requirement for Node.js 24+ |
 | npm | Passed | `11.6.2` |
+| Bun | Passed | `1.2.18` |
 | Stream Deck CLI | Passed | Installed `@elgato/cli@1.7.4` |
-| `streamdeck -v` | Passed | `1.7.4` |
-| `sd -v` | Passed | `1.7.4` |
 | USB device detection | Passed | macOS sees `Stream Deck Mini` |
 | Stream Deck desktop App | Passed | `/Applications/Elgato Stream Deck.app`, version `7.4.1` |
-| Plugin creation | Passed | Created `com.memorysaver.elgato-kids` |
-| Plugin validation | Passed | `streamdeck validate` succeeds |
 | Plugin build | Passed | `npm run --prefix elgato-kids build` succeeds |
-| Plugin restart | Passed | `streamdeck restart com.memorysaver.elgato-kids` succeeds |
-| Physical key event path | Passed | The generated Counter action incremented when a physical key was pressed |
-| Kids Button framework | In progress | Six fixed actions are scaffolded as `Button 1` through `Button 6` |
-| Bundled Mini profile | In progress | `profiles/ELGATO Kids Mini.streamDeckProfile` is registered in the plugin manifest |
+| Plugin validation | Passed | `streamdeck validate elgato-kids/com.memorysaver.elgato-kids.sdPlugin` succeeds |
+| Local Phaser game | Passed | `bun run build:game` succeeds |
+| Local WebSocket bridge | Passed | Relays plugin `button.down` events and game `button.view` updates |
+| Physical key event path | Passed | Bridge logs showed Button 1-6 events from the real device |
 
 ## Requirements
 
 - Node.js 24 or newer
 - npm
+- Bun
 - Elgato Stream Deck desktop App 7.1 or newer
 - Elgato Stream Deck CLI
 
-Install the CLI:
+Install the Stream Deck CLI:
 
 ```bash
 npm install -g @elgato/cli@latest
 ```
 
-Verify the CLI:
+Install root game and bridge dependencies:
 
 ```bash
-streamdeck -v
-sd -v
+bun install
 ```
 
-## Hardware Validation
+Install plugin dependencies:
 
-macOS detected the connected device in the USB registry:
-
-```text
-USB Product Name = Stream Deck Mini
-USB Vendor Name = Elgato
-USB Serial Number = AB3LA5161ITW9I
-idProduct = 184
-idVendor = 4057
+```bash
+npm install --prefix elgato-kids
 ```
 
-This confirms that USB power and device detection are working. The Stream Deck desktop App is still required for the official plugin workflow.
+## Run the Local MVP
 
-## CLI, App, and Plugin Roles
+Start the Phaser game and WebSocket bridge:
 
-The official CLI does not directly assign actions to physical keys and does not directly control the USB device. The responsibilities are:
-
-```text
-Stream Deck CLI     -> create, link, validate, pack, and restart plugins
-Stream Deck App     -> manage the device, profiles, layout, and key placement
-ELGATO Kids plugin  -> react to key events and update button titles/images/state
+```bash
+bun run dev
 ```
 
-Before the desktop App was installed, `streamdeck list --all` failed because the App had not created its plugin directory:
+Open the game:
 
 ```text
-ENOENT: no such file or directory, scandir
-/Users/memorysaver/Library/Application Support/com.elgato.StreamDeck/Plugins
+http://127.0.0.1:5173/
 ```
 
-After installing and launching the desktop App, the CLI can see the plugin:
+The bridge listens at:
 
 ```text
-com.elgato.keycreator
-com.elgato.tutorial
-com.memorysaver.elgato-kids -> /Users/memorysaver/Documents/github/ELGATO-Kids/elgato-kids/com.memorysaver.elgato-kids.sdPlugin
+ws://127.0.0.1:8787
 ```
 
-## Kids Button Framework
+`127.0.0.1` is used instead of `localhost` because local machines can have stale IPv6 listeners on `localhost` during development.
 
-The plugin is moving from the generated Counter example to six fixed actions:
+## Number Train Game
 
-| Stream Deck action | UUID | Default title | Slot |
-| --- | --- | --- | --- |
-| Button 1 | `com.memorysaver.elgato-kids.button1` | `1` | `1` |
-| Button 2 | `com.memorysaver.elgato-kids.button2` | `2` | `2` |
-| Button 3 | `com.memorysaver.elgato-kids.button3` | `3` | `3` |
-| Button 4 | `com.memorysaver.elgato-kids.button4` | `4` | `4` |
-| Button 5 | `com.memorysaver.elgato-kids.button5` | `5` | `5` |
-| Button 6 | `com.memorysaver.elgato-kids.button6` | `6` | `6` |
+The first game mode is **Count Cars**:
 
-Each action maps to one stable slot. After the six actions are placed once in the desktop App, the plugin can control each key's title, future image, visual state, and behavior.
+1. The game chooses a number from 1 to 6.
+2. The station scene shows a train with exactly that many cars.
+3. Stream Deck Button 2-5 show shuffled number choices. The correct count is always included.
+4. The child presses the button whose number matches the train cars.
+5. Correct answer: the button gives happy feedback and the game invites Button 1 to depart.
+6. Button 1 is the `GO` button and sends the train out of the station.
+7. Wrong answer: the game gives gentle retry feedback and keeps the same round.
 
-The current event path is:
+The current Phaser scene uses simple bright 2D station and train art generated in code, plus the existing cute train Stream Deck button art. This keeps the first milestone focused on game flow and hardware validation. Higher-quality sprite sheets and backgrounds can be swapped in later without changing the bridge protocol.
+
+## Stream Deck Plugin
+
+The plugin exposes six fixed actions:
+
+| Stream Deck action | UUID | Slot |
+| --- | --- | --- |
+| Button 1 | `com.memorysaver.elgato-kids.button1` | `1` |
+| Button 2 | `com.memorysaver.elgato-kids.button2` | `2` |
+| Button 3 | `com.memorysaver.elgato-kids.button3` | `3` |
+| Button 4 | `com.memorysaver.elgato-kids.button4` | `4` |
+| Button 5 | `com.memorysaver.elgato-kids.button5` | `5` |
+| Button 6 | `com.memorysaver.elgato-kids.button6` | `6` |
+
+The bundled Mini profile lays the six actions onto the device. The Stream Deck desktop App still owns device management and profile layout; the plugin owns runtime behavior, titles, images, and key events.
+
+## Local Bridge Protocol
+
+The local bridge is intentionally small and engine-independent:
 
 ```text
-Physical key
+Physical Button
   -> Stream Deck App
-  -> ELGATO Kids Button action
-  -> typed key event
-  -> stub game bridge
-  -> future Three.js game
+  -> ELGATO Kids Plugin
+  -> Bun WebSocket Bridge
+  -> Phaser Game
+  -> Bun WebSocket Bridge
+  -> Stream Deck Button Feedback
 ```
 
-The bridge is intentionally a stub for now. It logs typed key events locally and gives the future game integration a stable interface without adding WebSocket or HTTP runtime yet.
-
-## One-Time Button Placement
-
-1. Open Stream Deck desktop App.
-2. Confirm that the Stream Deck Mini is visible.
-3. Find the `ELGATO Kids` category.
-4. Drag `Button 1` through `Button 6` onto the six physical keys.
-5. Press each key.
-6. Confirm each key displays its slot number and the plugin logs the matching button slot.
-
-Official CLI can link and restart the plugin, but key placement is still managed by the desktop App or profiles.
-
-## Bundled Stream Deck Mini Profile
-
-The plugin includes a preconfigured Stream Deck Mini profile:
-
-```text
-elgato-kids/com.memorysaver.elgato-kids.sdPlugin/profiles/ELGATO Kids Mini.streamDeckProfile
-```
-
-It is registered in `manifest.json` with:
+Plugin to game:
 
 ```json
 {
-  "Name": "profiles/ELGATO Kids Mini",
-  "DeviceType": 1,
-  "Readonly": false,
-  "DontAutoSwitchWhenInstalled": false,
-  "AutoInstall": true
+  "type": "button.down",
+  "slot": 3,
+  "value": 3,
+  "pressedAt": "2026-05-02T00:00:00.000Z"
 }
 ```
 
-`DeviceType: 1` targets Stream Deck Mini. The profile lays out the six Kids Button actions like this:
+Game to plugin:
 
-```text
-0,0 -> Button 1
-1,0 -> Button 2
-2,0 -> Button 3
-0,1 -> Button 4
-1,1 -> Button 5
-2,1 -> Button 6
+```json
+{
+  "type": "button.view",
+  "buttons": [
+    {
+      "slot": 3,
+      "label": "3",
+      "command": "choose-number",
+      "value": 3,
+      "visualState": "correct"
+    }
+  ]
+}
 ```
 
-The Stream Deck desktop App is still required as the runtime, but bundled profiles let users install or apply the six-button layout without manually dragging every action.
+Supported visual states are `idle`, `active`, `correct`, `wrong`, and `disabled`. Runtime button art is rendered as high-contrast SVG with large black labels so the numbers are easier for a young child to read on the physical keys.
 
 ## Development Commands
 
-Build the plugin:
+Run the local game and bridge:
+
+```bash
+bun run dev
+```
+
+Type-check the root game and bridge:
+
+```bash
+bun run typecheck
+```
+
+Build the Phaser game:
+
+```bash
+bun run build:game
+```
+
+Build the Stream Deck plugin:
 
 ```bash
 npm run --prefix elgato-kids build
 ```
 
-Validate the plugin:
+Validate the Stream Deck plugin:
 
 ```bash
 streamdeck validate elgato-kids/com.memorysaver.elgato-kids.sdPlugin
@@ -176,34 +179,23 @@ Restart the plugin in Stream Deck App:
 streamdeck restart com.memorysaver.elgato-kids
 ```
 
-Run in watch mode:
+Run the plugin in watch mode:
 
 ```bash
 npm run --prefix elgato-kids watch
 ```
 
-List installed plugins:
+## Architecture Decisions
 
-```bash
-streamdeck list --all
-```
-
-## Next Architecture Step
-
-The first game will be a number game. The six keys can start as numbers `1` through `6`, then later become answer choices, movement buttons, retry/next controls, or visual prompts.
-
-Planned data flow:
-
-```text
-Stream Deck Mini
-  -> Stream Deck App
-  -> ELGATO Kids Plugin
-  -> local bridge, probably WebSocket first
-  -> Three.js game page
-```
+- **Phaser for the MVP:** the first game is a 2D sprite-based counting game, so Phaser is a better fit than Three.js for scenes, timing, sprites, and kid-friendly feedback.
+- **Bun for local orchestration:** root `bun run dev` starts both the bridge and browser game.
+- **npm/Rollup stays for the plugin:** the generated Elgato SDK scaffold remains npm-based for this milestone.
+- **WebSocket bridge stays local-first:** remote deployment is intentionally out of scope until the local hardware loop feels good.
 
 ## References
 
 - [Elgato Stream Deck SDK GitHub](https://github.com/elgatosf/streamdeck)
 - [Stream Deck CLI Introduction](https://docs.elgato.com/streamdeck/cli)
 - [Stream Deck SDK Getting Started](https://docs.elgato.com/streamdeck/sdk/introduction/getting-started)
+- [Phaser](https://phaser.io/)
+- [Bun](https://bun.sh/)

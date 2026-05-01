@@ -1,4 +1,4 @@
-import { action, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
+import { action, KeyAction, KeyDownEvent, SingletonAction, WillAppearEvent, WillDisappearEvent } from "@elgato/streamdeck";
 
 import { animateButtonIdleBlink, animateButtonPress, getDefaultButtonView, renderButton } from "../kids-button/button-state";
 import { gameBridge } from "../kids-button/game-bridge";
@@ -13,15 +13,20 @@ abstract class KidsButtonAction extends SingletonAction<KidsButtonSettings> {
 	}
 
 	override async onWillAppear(ev: WillAppearEvent<KidsButtonSettings>): Promise<void> {
-		if (ev.action.isKey()) {
+		const action = ev.action;
+		if (action.isKey()) {
 			const view = this.getView(ev.payload.settings);
-			await renderButton(ev.action, view);
-			this.startIdleLoop(ev.action, view);
+			gameBridge.registerAction(this.slot, action, async (nextView) => {
+				await this.applyView(action, ev.payload.settings, nextView);
+			});
+			await renderButton(action, view);
+			this.startIdleLoop(action, view);
 		}
 	}
 
 	override onWillDisappear(ev: WillDisappearEvent<KidsButtonSettings>): void {
 		this.stopIdleLoop(ev.action.id);
+		gameBridge.unregisterAction(ev.action.id);
 	}
 
 	override async onKeyDown(ev: KeyDownEvent<KidsButtonSettings>): Promise<void> {
@@ -40,16 +45,18 @@ abstract class KidsButtonAction extends SingletonAction<KidsButtonSettings> {
 		await renderButton(ev.action, view);
 		this.startIdleLoop(ev.action, view);
 		await gameBridge.emitKeyDown({
-			type: "kids-button.keyDown",
+			type: "button.down",
 			slot: this.slot,
-			command: view.command,
 			value: view.value,
-			visualState: view.visualState,
 			pressedAt
 		});
 	}
 
 	private getView(settings: KidsButtonSettings): KidsButtonViewState {
+		if (this.slot === 1) {
+			return getDefaultButtonView(1);
+		}
+
 		if (settings.view?.slot === this.slot) {
 			return settings.view;
 		}
@@ -63,17 +70,22 @@ abstract class KidsButtonAction extends SingletonAction<KidsButtonSettings> {
 		}
 
 		const timer = setInterval(() => {
-			if (this.idleLoopBusy.has(action.id)) {
-				return;
-			}
-
-			this.idleLoopBusy.add(action.id);
-			void animateButtonIdleBlink(action, view).finally(() => {
-				this.idleLoopBusy.delete(action.id);
-			});
+			this.runIdleBlink(action, view);
 		}, 3000);
 
 		this.idleLoops.set(action.id, timer);
+		this.runIdleBlink(action, view);
+	}
+
+	private runIdleBlink(action: KeyDownEvent<KidsButtonSettings>["action"], view: KidsButtonViewState): void {
+		if (this.idleLoopBusy.has(action.id)) {
+			return;
+		}
+
+		this.idleLoopBusy.add(action.id);
+		void animateButtonIdleBlink(action, view).finally(() => {
+			this.idleLoopBusy.delete(action.id);
+		});
 	}
 
 	private stopIdleLoop(actionId: string): void {
@@ -85,6 +97,27 @@ abstract class KidsButtonAction extends SingletonAction<KidsButtonSettings> {
 		clearInterval(timer);
 		this.idleLoops.delete(actionId);
 		this.idleLoopBusy.delete(actionId);
+	}
+
+	private async applyView(
+		action: KeyAction<KidsButtonSettings>,
+		settings: KidsButtonSettings,
+		view: KidsButtonViewState
+	): Promise<void> {
+		if (view.slot === 1) {
+			const trainView = getDefaultButtonView(1);
+			await action.setSettings({ ...settings, view: trainView });
+			if (!this.idleLoops.has(action.id)) {
+				await renderButton(action, trainView);
+				this.startIdleLoop(action, trainView);
+			}
+			return;
+		}
+
+		this.stopIdleLoop(action.id);
+		await action.setSettings({ ...settings, view });
+		await renderButton(action, view);
+		this.startIdleLoop(action, view);
 	}
 }
 

@@ -16,13 +16,8 @@ export function getDefaultButtonView(slot: KidsButtonSlot): KidsButtonViewState 
 }
 
 export async function renderButton(action: KeyAction, view: KidsButtonViewState): Promise<void> {
-	if (view.slot === 1) {
-		await action.setImage(TRAIN_IDLE_FRAMES[0]);
-		await action.setTitle("");
-		return;
-	}
-
-	await action.setTitle(view.label);
+	await action.setImage(getButtonImage(view));
+	await action.setTitle("");
 }
 
 export async function animateButtonPress(action: KeyAction, view: KidsButtonViewState): Promise<void> {
@@ -58,9 +53,9 @@ const TRAIN_IDLE_FRAMES = [
 function createTrainButton(): KidsButtonViewState {
 	return {
 		slot: 1,
-		label: "",
-		command: "choose-number",
-		value: 1,
+		label: "GO",
+		command: "depart-train",
+		value: "depart",
 		visualState: "idle"
 	};
 }
@@ -73,6 +68,23 @@ function createNumberButton(slot: KidsButtonSlot): KidsButtonViewState {
 		value: slot,
 		visualState: "idle"
 	};
+}
+
+function getButtonImage(view: KidsButtonViewState): string {
+	if (view.slot === 1) {
+		return TRAIN_IDLE_FRAMES[0];
+	}
+
+	const label = normalizeImageLabel(view.label);
+	return `imgs/actions/kids-button/${view.visualState}-${label}.png`;
+}
+
+function normalizeImageLabel(label: string): string {
+	if (["1", "2", "3", "4", "5", "6", "GO"].includes(label)) {
+		return label;
+	}
+
+	return "blank";
 }
 
 function sleep(ms: number): Promise<void> {
