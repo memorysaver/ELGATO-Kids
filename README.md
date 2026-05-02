@@ -1,6 +1,6 @@
 # ELGATO Kids
 
-ELGATO Kids is a local-first Stream Deck + browser game project for kid-friendly learning games. The first playable milestone is **Number Train**, a 2D Phaser game where a child counts train cars and answers with the six physical keys on an Elgato Stream Deck Mini.
+ELGATO Kids is a local-first Stream Deck + browser game project for kid-friendly learning games. The first playable milestone is **Number Train**, a 2D Phaser game where a child recognizes a number block on a train and answers with the six physical keys on an Elgato Stream Deck Mini.
 
 ## Current Status
 
@@ -70,15 +70,17 @@ ws://127.0.0.1:8787
 
 ## Number Train Game
 
-The first game mode is **Count Cars**:
+The first game mode is **Number Recognition**:
 
-1. The game chooses a number from 1 to 6.
-2. The station scene shows a train with exactly that many cars.
-3. Stream Deck Button 2-5 show shuffled number choices. The correct count is always included.
-4. The child presses the button whose number matches the train cars.
-5. Correct answer: the button gives happy feedback and the game invites Button 1 to depart.
-6. Button 1 is the `GO` button and sends the train out of the station.
-7. Wrong answer: the game gives gentle retry feedback and keeps the same round.
+1. The game chooses a number from 1 to 10.
+2. The station scene always shows a train with five cars.
+3. The cars have no counting labels.
+4. The last car carries a number block with the target number.
+5. Stream Deck Button 2-5 show shuffled number choices. The correct target number is always included.
+6. The child presses the button whose number matches the block.
+7. Correct answer: the selected number button turns green and the game invites Button 1 to depart.
+8. Button 1 keeps the cute train art and sends the train out of the station.
+9. Wrong answer: the selected number button turns red and the same round continues.
 
 The current Phaser scene uses simple bright 2D station and train art generated in code, plus the existing cute train Stream Deck button art. This keeps the first milestone focused on game flow and hardware validation. Higher-quality sprite sheets and backgrounds can be swapped in later without changing the bridge protocol.
 
@@ -139,7 +141,7 @@ Game to plugin:
 }
 ```
 
-Supported visual states are `idle`, `active`, `correct`, `wrong`, and `disabled`. Runtime button art is rendered as high-contrast SVG with large black labels so the numbers are easier for a young child to read on the physical keys.
+Supported visual states are `idle`, `active`, `correct`, `wrong`, and `disabled`. Runtime answer button art uses pre-rendered high-contrast PNG labels so the numbers are easier for a young child to read on the physical keys.
 
 ## Development Commands
 
@@ -187,7 +189,7 @@ npm run --prefix elgato-kids watch
 
 ## Architecture Decisions
 
-- **Phaser for the MVP:** the first game is a 2D sprite-based counting game, so Phaser is a better fit than Three.js for scenes, timing, sprites, and kid-friendly feedback.
+- **Phaser for the MVP:** the first game is a 2D sprite-based number recognition game, so Phaser is a better fit than Three.js for scenes, timing, sprites, and kid-friendly feedback.
 - **Bun for local orchestration:** root `bun run dev` starts both the bridge and browser game.
 - **npm/Rollup stays for the plugin:** the generated Elgato SDK scaffold remains npm-based for this milestone.
 - **WebSocket bridge stays local-first:** remote deployment is intentionally out of scope until the local hardware loop feels good.

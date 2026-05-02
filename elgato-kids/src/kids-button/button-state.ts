@@ -80,7 +80,7 @@ function getButtonImage(view: KidsButtonViewState): string {
 }
 
 function normalizeImageLabel(label: string): string {
-	if (["1", "2", "3", "4", "5", "6", "GO"].includes(label)) {
+	if (["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "GO"].includes(label)) {
 		return label;
 	}
 
